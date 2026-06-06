@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRT + Turtle Soup — Guía Interactiva Completa</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--primary:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#d29922;--purple:#bc8cff;--orange:#f0883e;--cyan:#39d2c0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;transition:transform .3s}
+.sidebar.hidden{transform:translateX(-260px)}
+.main{margin-left:260px;flex:1;min-height:100vh;transition:margin .3s}
+.main.full{margin-left:0}
+.sidebar-header{padding:20px;border-bottom:1px solid var(--border)}
+.sidebar-header h2{font-size:14px;color:var(--primary);letter-spacing:1px;text-transform:uppercase}
+.sidebar-header .subtitle{font-size:11px;color:var(--text2);margin-top:4px}
+.nav-section{padding:12px 0;border-bottom:1px solid var(--border)}
+.nav-section-title{padding:4px 20px;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.nav-item{display:flex;align-items:center;padding:8px 20px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{color:var(--primary);background:rgba(88,166,255,.08);border-left-color:var(--primary)}
+.nav-item .icon{margin-right:10px;font-size:16px;width:20px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--primary);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px}
+.topbar{display:flex;align-items:center;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:50}
+.menu-btn{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;margin-right:16px}
+.search-box{flex:1;max-width:400px;position:relative}
+.search-box input{width:100%;padding:8px 12px 8px 36px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;outline:none}
+.search-box input:focus{border-color:var(--primary)}
+.search-box .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2)}
+.topbar-actions{margin-left:auto;display:flex;gap:8px}
+.topbar-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+.topbar-btn:hover{color:var(--text);border-color:var(--primary)}
+.content{padding:24px;max-width:1100px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:28px;margin-bottom:8px}h1 .emoji{margin-right:8px}
+.page-subtitle{color:var(--text2);font-size:14px;margin-bottom:24px}
+h2{font-size:20px;margin:28px 0 12px;color:var(--primary);border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{font-size:16px;margin:20px 0 8px;color:var(--purple)}
+h4{font-size:14px;margin:16px 0 6px;color:var(--yellow)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:16px}
+.card-header{display:flex;align-items:center;margin-bottom:12px}
+.card-icon{font-size:24px;margin-right:12px}
+.card-title{font-size:16px;font-weight:600}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center}
+.stat-value{font-size:28px;font-weight:700}
+.stat-label{font-size:12px;color:var(--text2);margin-top:4px}
+.code-block{background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0;font-family:'Fira Code','Consolas',monospace;font-size:13px;white-space:pre;overflow-x:auto;color:var(--text2)}
+.highlight{color:var(--green)}.warn{color:var(--yellow)}.danger{color:var(--red)}.accent{color:var(--primary)}.purple-text{color:var(--purple)}
+.collapsible{border:1px solid var(--border);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.collapsible-header{padding:14px 18px;cursor:pointer;background:var(--surface);display:flex;align-items:center;font-weight:600;font-size:14px;user-select:none}
+.collapsible-header:hover{background:var(--surface2)}
+.collapsible-arrow{margin-right:10px;transition:transform .2s;font-size:12px}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg)}
+.collapsible-body{padding:0 18px;max-height:0;overflow:hidden;transition:all .3s}
+.collapsible.open .collapsible-body{max-height:20000px;padding:16px 18px}
+.checklist{list-style:none}
+.checklist li{padding:6px 0;display:flex;align-items:flex-start;font-size:14px}
+.checklist input[type=checkbox]{margin-right:10px;margin-top:4px;accent-color:var(--primary);width:16px;height:16px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th{background:var(--surface2);padding:10px 12px;text-align:left;font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:rgba(88,166,255,.04)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 20px;cursor:pointer;font-size:13px;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.badge-green{background:rgba(63,185,80,.15);color:var(--green);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-red{background:rgba(248,81,73,.15);color:var(--red);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-yellow{background:rgba(210,153,34,.15);color:var(--yellow);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-purple{background:rgba(188,140,255,.15);color:var(--purple);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.quote{border-left:3px solid var(--primary);padding:12px 20px;margin:16px 0;background:rgba(88,166,255,.05);border-radius:0 6px 6px 0;font-style:italic;color:var(--text2)}
+.alert{padding:14px 18px;border-radius:8px;margin:12px 0;font-size:13px;display:flex;align-items:flex-start;gap:10px}
+.alert-green{background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);color:var(--green)}
+.alert-red{background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:var(--red)}
+.alert-yellow{background:rgba(210,153,34,.1);border:1px solid rgba(210,153,34,.3);color:var(--yellow)}
+.alert-blue{background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.3);color:var(--primary)}
+.progress-bar{background:var(--surface2);border-radius:4px;height:8px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--green));transition:width .5s}
+.rule-box{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.rule-number{background:var(--primary);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.rule-text{font-size:13px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.flow-step{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:12px;font-weight:600;text-align:center}
+.flow-step.active-step{border-color:var(--primary);color:var(--primary)}
+.flow-arrow{color:var(--text2);font-size:18px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:10px 24px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#79b8ff}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.search-results{position:fixed;top:52px;left:260px;right:0;background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;z-index:60;display:none}
+.search-results.visible{display:block}
+.search-result-item{padding:8px 12px;cursor:pointer;border-radius:4px;margin-bottom:4px}
+.search-result-item:hover{background:var(--surface2)}
+.search-result-item .sr-title{font-size:13px;font-weight:600}
+.search-result-item .sr-desc{font-size:11px;color:var(--text2)}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:8px;font-size:14px;font-weight:600;z-index:999;animation:slideUp .3s ease}
+.toast-success{background:var(--green);color:#fff}
+.toast-error{background:var(--red);color:#fff}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.md-content h1{font-size:24px;margin:24px 0 12px;border-bottom:2px solid var(--border);padding-bottom:8px}
+.md-content h2{font-size:18px;margin:24px 0 10px}
+.md-content h3{font-size:15px;margin:18px 0 8px}
+.md-content p{margin:8px 0;font-size:14px;line-height:1.7}
+.md-content ul,.md-content ol{margin:8px 0 8px 24px;font-size:14px}
+.md-content li{margin:4px 0}
+.md-content pre{background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0;font-family:'Fira Code','Consolas',monospace;font-size:13px;white-space:pre;overflow-x:auto}
+.md-content blockquote{border-left:3px solid var(--primary);padding:12px 20px;margin:16px 0;background:rgba(88,166,255,.05);border-radius:0 6px 6px 0;font-style:italic;color:var(--text2)}
+.md-content strong{color:var(--text)}
+.md-content hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+.export-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+@media(max-width:768px){.sidebar{transform:translateX(-260px)}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0}.form-row{grid-template-columns:1fr}.card-grid{grid-template-columns:1fr}.search-results{left:0}}
+@media print{.sidebar,.topbar,.search-results{display:none!important}.main{margin-left:0!important}body{background:#fff;color:#000}.card{border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<h2>🐢 CRT + TS</h2>
+<div class="subtitle">Guía Interactiva Completa v2</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">General</div>
+<div class="nav-item active" data-page="home"><span class="icon">🏠</span> Inicio</div>
+<div class="nav-item" data-page="glosario"><span class="icon">📖</span> Glosario</div>
+<div class="nav-item" data-page="reglas"><span class="icon">⚖️</span> Reglas de Oro</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Sistema CRT</div>
+<div class="nav-item" data-page="crt-intro"><span class="icon">🕯️</span> ¿Qué es CRT?</div>
+<div class="nav-item" data-page="turtle-soup"><span class="icon">🐢</span> Turtle Soup</div>
+<div class="nav-item" data-page="model1"><span class="icon">🎯</span> Model #1</div>
+<div class="nav-item" data-page="kod"><span class="icon">💀</span> Kiss of Death</div>
+<div class="nav-item" data-page="journey"><span class="icon">🗺️</span> El Viaje</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Herramientas</div>
+<div class="nav-item" data-page="keylevels"><span class="icon">🔑</span> Key Levels</div>
+<div class="nav-item" data-page="smt"><span class="icon">🧠</span> SMT</div>
+<div class="nav-item" data-page="candle3"><span class="icon">⭐</span> Vela 3</div>
+<div class="nav-item" data-page="anatomy"><span class="icon">🔬</span> Anatomía</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Diagnóstico</div>
+<div class="nav-item" data-page="fails"><span class="icon">❌</span> ¿Por qué falla?</div>
+<div class="nav-item" data-page="connecting"><span class="icon">🔗</span> Connecting the Dots</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Documentos .md</div>
+<div class="nav-item" data-page="doc-guia"><span class="icon">📚</span> Guía Completa .md</div>
+<div class="nav-item" data-page="doc-estrategia"><span class="icon">📐</span> Estrategia .md</div>
+<div class="nav-item" data-page="doc-plan"><span class="icon">📋</span> Plan Trading .md</div>
+<div class="nav-item" data-page="doc-journal"><span class="icon">📝</span> Journal .md</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Operativo</div>
+<div class="nav-item" data-page="estrategia"><span class="icon">📐</span> Estrategia</div>
+<div class="nav-item" data-page="plan"><span class="icon">📋</span> Plan de Trading</div>
+<div class="nav-item" data-page="checklist"><span class="icon">✅</span> Checklist</div>
+<div class="nav-item" data-page="flujo"><span class="icon">🔄</span> Flujo Operativo</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Journal</div>
+<div class="nav-item" data-page="journal"><span class="icon">📝</span> Journal de Trading</div>
+<div class="nav-item" data-page="estadisticas"><span class="icon">📊</span> Estadísticas</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Estudio</div>
+<div class="nav-item" data-page="plan-estudio"><span class="icon">📚</span> Plan de Estudio <span class="badge">12 sem</span></div>
+</div>
+</nav>
+
+<div class="main" id="main">
+<div class="topbar">
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="search-box">
+<span class="search-icon">🔍</span>
+<input type="text" id="searchInput" placeholder="Buscar concepto..." oninput="handleSearch(this.value)">
+</div>
+<div class="topbar-actions">
+<button class="topbar-btn" onclick="exportTrades()">💾 Exportar</button>
+<button class="topbar-btn" onclick="document.getElementById('importFile').click()">📥 Importar</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importTrades(event)">
+<button class="topbar-btn" onclick="window.print()">🖨️</button>
+</div>
+</div>
+<div class="search-results" id="searchResults"></div>
+
+<div class="content">
+
+<!-- ============ HOME ============ -->
+<div class="page active" id="page-home">
+<h1><span class="emoji">🐢</span> CRT + Turtle Soup</h1>
+<p class="page-subtitle">Guía Interactiva Completa — Candle Range Theory por Romeotpt</p>
+<div class="card-grid">
+<div class="stat-card"><div class="stat-value" style="color:var(--primary)">11</div><div class="stat-label">Videos analizados</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--green)">2</div><div class="stat-label">Entradas válidas</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--yellow)">3</div><div class="stat-label">Targets por trade</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--purple)">3</div><div class="stat-label">Razones de "falla"</div></div>
+</div>
+<h2>⚡ El Sistema en 30 Segundos</h2>
+<div class="card"><div class="code-block"><span class="accent">CRT</span> = Cada vela es un rango
+<span class="accent">Turtle Soup</span> = Falso rompimiento (el combustible del precio)
+<span class="accent">3 Velas</span> = Acumulación → Manipulación → Distribución
+<span class="accent">Targets</span> = 50% (parcial SIEMPRE) + Extremo opuesto
+<span class="accent">Entradas</span> = Model #1 o True MSS (no hay tercera)
+<span class="accent">Fórmula</span> = Open + Key Level + Turtle Soup → Dirección</div></div>
+<h2>🔄 Flujo Rápido de Decisión</h2>
+<div class="flow">
+<div class="flow-step">¿Qué vela?</div><div class="flow-arrow">→</div>
+<div class="flow-step">Bias HTF</div><div class="flow-arrow">→</div>
+<div class="flow-step">Key Level</div><div class="flow-arrow">→</div>
+<div class="flow-step">CRT (3 velas)</div><div class="flow-arrow">→</div>
+<div class="flow-step">SMT confirma</div><div class="flow-arrow">→</div>
+<div class="flow-step active-step">★ ENTRAR ★</div>
+</div>
+<h2>🗺️ Mapa de Navegación</h2>
+<div class="card-grid">
+<div class="card" style="cursor:pointer" onclick="showPage('crt-intro')"><div class="card-header"><span class="card-icon">🕯️</span><span class="card-title">CRT Base</span></div><p style="font-size:13px;color:var(--text2)">Cada vela es un rango. 3 fases: AMD.</p></div>
+<div class="card" style="cursor:pointer" onclick="showPage('turtle-soup')"><div class="card-header"><span class="card-icon">🐢</span><span class="card-title">Turtle Soup</span></div><p style="font-size:13px;color:var(--text2)">El combustible que mueve el precio.</p></div>
+<div class="card" style="cursor:pointer" onclick="showPage('model1')"><div class="card-header"><span class="card-icon">🎯</span><span class="card-title">Model #1</span></div><p style="font-size:13px;color:var(--text2)">La vela decisiva.</p></div>
+<div class="card" style="cursor:pointer" onclick="showPage('doc-guia')"><div class="card-header"><span class="card-icon">📚</span><span class="card-title">Guía Completa</span></div><p style="font-size:13px;color:var(--text2)">Todo el contenido .md integrado.</p></div>
+<div class="card" style="cursor:pointer" onclick="showPage('journal')"><div class="card-header"><span class="card-icon">📝</span><span class="card-title">Journal</span></div><p style="font-size:13px;color:var(--text2)">Registra trades con backup.</p></div>
+<div class="card" style="cursor:pointer" onclick="showPage('estadisticas')"><div class="card-header"><span class="card-icon">📊</span><span class="card-title">Estadísticas</span></div><p style="font-size:13px;color:var(--text2)">Tu rendimiento en vivo.</p></div>
+</div>
+</div>
+
+<!-- ============ GLOSARIO ============ -->
+<div class="page" id="page-glosario">
+<h1><span class="emoji">📖</span> Glosario Completo</h1>
+<p class="page-subtitle">Todos los términos del sistema CRT + Turtle Soup</p>
+<input type="text" placeholder="🔍 Filtrar términos..." oninput="filterGlossary(this.value)" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;margin-bottom:16px;outline:none">
+<div id="glossaryList"></div>
+</div>
+
+<!-- ============ REGLAS ============ -->
+<div class="page" id="page-reglas">
+<h1><span class="emoji">⚖️</span> Reglas de Oro</h1>
+<p class="page-subtitle">Las reglas absolutas que nunca debes romper</p>
+<div id="rulesContainer"></div>
+</div>
+
+<!-- ============ CRT INTRO ============ -->
+<div class="page" id="page-crt-intro">
+<h1><span class="emoji">🕯️</span> ¿Qué es CRT?</h1>
+<p class="page-subtitle">Candle Range Theory — Cada vela es un rango</p>
+<div class="card"><h3>Definición</h3><p><strong>CRT = Candle Range Theory</strong>. Cada vela en el gráfico es un rango, y ese rango solo puede hacer 2 cosas:</p>
+<div class="code-block"><span class="accent">Opción 1:</span> <span class="highlight">BREAKOUT</span> — La siguiente vela cierra fuera del rango y continúa
+<span class="accent">Opción 2:</span> <span class="highlight">TURTLE SOUP</span> — La siguiente vela hace mecha por fuera pero cierra dentro → reversión
+
+<span class="warn">NO existe una tercera opción.</span></div></div>
+<div class="card"><h3>Las 3 Fases (AMD)</h3>
+<table><tr><th>Fase</th><th>Nombre</th><th>Qué ocurre</th><th>Operar</th></tr>
+<tr><td>Vela 1</td><td><span class="badge-purple">Acumulación</span></td><td>El rango se forma</td><td>No</td></tr>
+<tr><td>Vela 2</td><td><span class="badge-yellow">Manipulación</span></td><td>Turtle Soup del rango</td><td>Solo avanzados</td></tr>
+<tr><td>Vela 3</td><td><span class="badge-green">Distribución</span></td><td>Movimiento rápido al target</td><td><strong>SÍ ★</strong></td></tr></table></div>
+<div class="card"><h3>Fractalidad</h3><div class="code-block"><span class="accent">Mensual</span> → ver en <span class="highlight">4H</span>  |  <span class="accent">Semanal</span> → ver en <span class="highlight">1H</span>
+<span class="accent">Diario</span> → ver en <span class="highlight">15min</span>  |  <span class="accent">4H</span> → ver en <span class="highlight">5min</span>
+
+<span class="warn">Todas las velas son IGUALES. Solo se imprimen a diferente velocidad.</span></div></div>
+<div class="alert alert-blue">💡 Analiza 100 velas de 1H = equivalente a 100 semanas de data.</div>
+</div>
+
+<!-- ============ TURTLE SOUP ============ -->
+<div class="page" id="page-turtle-soup">
+<h1><span class="emoji">🐢</span> Turtle Soup</h1>
+<p class="page-subtitle">El combustible que mueve el precio</p>
+<div class="card"><h3>¿Qué es?</h3><p>Un <strong>false breakout/breakdown</strong> donde el precio perfora un viejo máximo o mínimo, atrapa stops, y luego <strong>revierte</strong>.</p>
+<div class="quote">"Antes de CUALQUIER movida grande de precio, SIEMPRE hay un Turtle Soup."</div></div>
+<div class="card-grid">
+<div class="card"><h3>📉 Bearish TS</h3><div class="code-block">OLD HIGH ─────────
+    │     <span class="danger">↗ STAB</span> ← activa stops + atrae buyers
+    │    /  
+    │   <span class="highlight">↘ DUMP</span></div></div>
+<div class="card"><h3>📈 Bullish TS</h3><div class="code-block">    <span class="highlight">↗ RALLY</span> ↗
+    │         /
+    │  <span class="danger">↘ STAB</span> ← activa stops + atrae sellers
+    │   /
+OLD LOW ─────────</div></div></div>
+<div class="card"><h3>TBS vs TWS</h3>
+<table><tr><th>Tipo</th><th>Qué pasó</th><th>Confianza</th></tr>
+<tr><td><span class="badge-green">TBS (Body)</span></td><td>Cierre con CUERPO más allá del nivel</td><td>⭐⭐⭐⭐⭐</td></tr>
+<tr><td><span class="badge-yellow">TWS (Wick)</span></td><td>Solo MECHA más allá del nivel</td><td>⭐⭐⭐</td></tr></table></div>
+<div class="card"><h3>¿Por quién es atrapado?</h3>
+<table><tr><th>Grupo</th><th>Qué hace</th><th>Qué le pasa</th></tr>
+<tr><td>Shorts anteriores</td><td>Tienen stop arriba</td><td>Stop activado ✅</td></tr>
+<tr><td>Breakout traders</td><td>Compran el "rompimiento"</td><td>Atrapados 🪤</td></tr>
+<tr><td>ICT desinformados</td><td>Ven FVGs/OBs falsos</td><td>Atrapados 🪤</td></tr>
+<tr><td>Dinero no informado</td><td>Compran el rebote del 50%</td><td>Atrapados en KOD 🪤</td></tr></table></div>
+</div>
+
+<!-- ============ MODEL #1 ============ -->
+<div class="page" id="page-model1">
+<h1><span class="emoji">🎯</span> Model #1</h1>
+<p class="page-subtitle">La vela decisiva que causa la movida</p>
+<div class="alert alert-blue">💡 <strong>Model #1 = UNA vela específica</strong> que liquida un high o low. NO es una zona, NO es un cluster.</div>
+<div class="card"><h3>Características</h3><ul class="checklist">
+<li>☑️ Es UNA vela específica (no una zona)</li><li>☑️ Cuerpo grueso (thick body)</li><li>☑️ Cierre fuerte (up-close o down-close)</li><li>☑️ Ignorar mechas — mirar CUERPOS</li><li>☑️ Esa vela causó toda la movida posterior</li></ul></div>
+<div class="card"><h3>Secuencia de Entradas</h3>
+<div class="flow"><div class="flow-step active-step">① Turtle Soup</div><div class="flow-arrow">→</div><div class="flow-step">② Order Block</div><div class="flow-arrow">→</div><div class="flow-step">③ Breaker/MSS</div><div class="flow-arrow">→</div><div class="flow-step">④ OTE</div></div>
+<div class="alert alert-yellow">⚠️ Si el OB ya fue tocado, buscar TS en esa zona es inútil — ya pasó esa secuencia.</div></div>
+</div>
+
+<!-- ============ KOD ============ -->
+<div class="page" id="page-kod">
+<h1><span class="emoji">💀</span> Kiss of Death (KOD)</h1>
+<p class="page-subtitle">La última trampa antes del target</p>
+<div class="quote">"Siempre, siempre, siempre hay un KOD antes de alcanzar el target."</div>
+<div class="card"><div class="code-block"><span class="accent">KOD = ÚLTIMO Turtle Soup antes de que el target sea alcanzado</span>
+
+CRT HIGH ─────────
+    │  ↗ TS inicial (manipulación)
+    │ /
+    │ ↘ Baja al 50%
+    │  <span class="danger">↗↗ KOD ← ÚLTIMA trampa</span>
+    │ ↗↗ Atrae compradores finales
+    │  <span class="highlight">↘↘ CAÍDA VIOLENTA al CRT Low</span>
+CRT LOW ────────── ← TARGET</div></div>
+<div class="card"><h3>Combustible del precio</h3><div class="code-block">El precio es un AUTO
+El Turtle Soup es la GASOLINA
+
+<span class="warn">Sin gasolina → el auto NO se mueve (chop)</span>
+<span class="highlight">Con gasolina → el auto ARRANCA (explosión)</span></div></div>
+<div class="card"><h3>Zona ideal del KOD</h3>
+<table><tr><th>Tipo</th><th>Zona</th><th>Confianza</th></tr>
+<tr><td>Bearish KOD</td><td>25% inferior del rango</td><td>⭐⭐⭐⭐⭐</td></tr>
+<tr><td>Bullish KOD</td><td>25% superior del rango</td><td>⭐⭐⭐⭐⭐</td></tr></table></div>
+</div>
+
+<!-- ============ JOURNEY ============ -->
+<div class="page" id="page-journey">
+<h1><span class="emoji">🗺️</span> El Viaje</h1>
+<p class="page-subtitle">La secuencia completa dentro de un CRT</p>
+<div class="card"><h3>El Viaje (en orden)</h3><div class="code-block">CRT LOW → <span class="accent">① Turtle Soup</span> → <span class="accent">② Model #1</span> → <span class="accent">③ Breaker / True MSS</span>
+        → <span class="accent">④ OTE</span> → <span class="accent">⑤ Kiss of Death</span> → <span class="accent">⑥ TARGET</span></div></div>
+<div class="card"><h3>True Market Structure Shift</h3><div class="code-block"><span class="accent">Bullish True MSS:</span>  Low → High → <span class="danger">Lower Low</span> → <span class="highlight">Break ABOVE the High</span>
+<span class="accent">Bearish True MSS:</span>  High → Low → <span class="danger">Higher High</span> → <span class="highlight">Break BELOW the Low</span>
+
+<span class="warn">Muchos "MSS" que ves son FALSOS.</span></div></div>
+<div class="card"><h3>Acumulación Letárgica</h3><p>Antes de cada explosión, hay una fase de acumulación <strong>lenta y aburrida</strong>.</p>
+<div class="alert alert-yellow">⚠️ No entres durante la fase letárgica. Espera el Turtle Soup / Model #1.</div></div>
+</div>
+
+<!-- ============ KEY LEVELS ============ -->
+<div class="page" id="page-keylevels">
+<h1><span class="emoji">🔑</span> Key Levels</h1>
+<p class="page-subtitle">DÓNDE esperar que todo ocurra</p>
+<div class="quote">"CRT sin key level es un error de principiante."</div>
+<div class="card"><h3>3 Etapas de Dominio</h3>
+<table><tr><th>Etapa</th><th>Estado</th></tr>
+<tr><td><span class="badge-red">Etapa 1</span></td><td>No puedes marcar key levels correctamente</td></tr>
+<tr><td><span class="badge-yellow">Etapa 2</span></td><td>Puedes marcarlos pero no operarlos</td></tr>
+<tr><td><span class="badge-green">Etapa 3</span></td><td>Puedes marcarlos Y operarlos</td></tr></table></div>
+<div class="card"><h3>Reglas</h3><div class="code-block"><span class="accent">Mercado alcista:</span> Down-close candles = <span class="highlight">SOPORTE verdadero</span>
+<span class="accent">Mercado bajista:</span> Up-close candles = <span class="highlight">RESISTENCIA verdadera</span>
+<span class="warn">Si uno funciona, el otro NO funcionará.</span></div></div>
+<div class="card"><h3>La Trampa del Key Level</h3><div class="code-block">En el camino hacia un key level BULLISH:
+
+  CRTs bajistas ↘↘ (destruyen traders)
+  → Falso bottom → Falso MSS
+  → <span class="danger">DUMP al key level</span> (era KOD)
+  → <span class="highlight">EXPLOSIÓN desde el key level</span></div></div>
+</div>
+
+<!-- ============ SMT ============ -->
+<div class="page" id="page-smt">
+<h1><span class="emoji">🧠</span> SMT — Smart Money Technique</h1>
+<p class="page-subtitle">Divergencia entre activos correlacionados</p>
+<div class="card"><h3>Pares de SMT</h3>
+<table><tr><th>Activo</th><th>Par SMT</th><th>Tipo</th></tr>
+<tr><td>EUR/USD</td><td>DXY + GBP</td><td>🔁 Inverso</td></tr>
+<tr><td>ES (S&P)</td><td>NQ + Dow</td><td>↔️ Directo</td></tr>
+<tr><td>Bitcoin</td><td>Ethereum</td><td>↔️ Directo</td></tr>
+<tr><td>Gold</td><td>Silver</td><td>↔️ Directo</td></tr></table></div>
+<div class="card"><h3>4 Usos del SMT</h3><ol><li><strong>Fill FVGs</strong></li><li><strong>Confirmación de dirección</strong></li><li><strong>Equal Highs/Lows</strong></li><li><strong>Detener targets</strong></li></ol></div>
+<div class="card"><div class="alert alert-red">🚫 NUNCA entres solo por el SMT. SIEMPRE espera las 2 confirmaciones:</div>
+<div class="code-block"><span class="accent">① Model #1</span> — Vela que liquidó el H/L → engulfed
+<span class="accent">② True MSS</span> — Desde key level + tiempo correcto en LTF</div></div>
+</div>
+
+<!-- ============ CANDLE 3 ============ -->
+<div class="page" id="page-candle3">
+<h1><span class="emoji">⭐</span> Vela 3 — La que Operas</h1>
+<p class="page-subtitle">Rápida, limpia, explosiva</p>
+<div class="card"><h3>Vela 2 vs Vela 3</h3>
+<table><tr><th></th><th>Vela 2</th><th>Vela 3</th></tr>
+<tr><td>Velocidad</td><td>🐢 Lenta</td><td>⚡ Rápida</td></tr>
+<tr><td>Dificultad</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐</td></tr>
+<tr><td>Para</td><td>Solo avanzados</td><td>Todos</td></tr></table></div>
+<div class="card"><h3>Cómo Operar</h3><div class="code-block"><span class="accent">BEARISH:</span> ① Cierre Vela 2 ② Open Vela 3 ③ Precio <span class="danger">sube por encima</span> de un high
+    ④ <span class="highlight">Turtle Soup</span> ⑤ <span class="highlight">VENDER</span> ⑥ TP1: 50% | TP2: CRT Low
+
+<span class="accent">BULLISH:</span> ① Cierre Vela 2 ② Open Vela 3 ③ Precio <span class="danger">baja por debajo</span> de un low
+    ④ <span class="highlight">Turtle Soup</span> ⑤ <span class="highlight">COMPRAR</span> ⑥ TP1: 50% | TP2: CRT High</div></div>
+<div class="alert alert-red">🚫 <strong>NUNCA operar la Vela 2 antes de que cierre.</strong></div>
+</div>
+
+<!-- ============ ANATOMY ============ -->
+<div class="page" id="page-anatomy">
+<h1><span class="emoji">🔬</span> Anatomía de Vela</h1>
+<p class="page-subtitle">Somos traders de VELAS, no de patrones</p>
+<div class="card"><div class="alert alert-blue">💡 Antes de todo: <strong>"¿QUÉ VELA estoy operando?"</strong></div>
+<table><tr><th>Nivel</th><th>Timeframe</th></tr>
+<tr><td>🟢 Principiante</td><td>4 Horas</td></tr>
+<tr><td>🟡 Intermedio</td><td>Diario</td></tr>
+<tr><td>🔴 Avanzado</td><td>Semanal</td></tr></table></div>
+<div class="card"><h3>La Anatomía</h3><div class="code-block">OPENING TIME → sube/baja → KEY LEVEL → TURTLE SOUP → CLOSING TIME
+
+<span class="accent">Primario:</span> Opening + Closing
+<span class="warn">Secundario:</span> Todo lo demás</div></div>
+</div>
+
+<!-- ============ FAILS ============ -->
+<div class="page" id="page-fails">
+<h1><span class="emoji">❌</span> ¿Por Qué "Falla" el CRT?</h1>
+<p class="page-subtitle">El sistema NO falla — tú fallas al identificarlo</p>
+<div class="quote">"El sistema es perfecto. Viene de los market makers. Cualquier error es tu culpa."</div>
+<div class="card-grid">
+<div class="card" style="border-left:3px solid var(--purple)"><h3>Razón 1: SMT</h3><p>El SMT <strong>detiene el target</strong> de ser alcanzado.</p></div>
+<div class="card" style="border-left:3px solid var(--green)"><h3>Razón 2: Ya llegó al 50%</h3><p>El 50% <strong>ES un target válido</strong>. No falló.</p></div>
+<div class="card" style="border-left:3px solid var(--red)"><h3>Razón 3: Contra-tendencia</h3><p>Operaste CRTs <strong>contrarios</strong> al HTF.</p></div></div>
+<div class="card"><h3>Diagnóstico Rápido</h3><div class="code-block">1. ¿Había SMT? → <span class="purple-text">Razón 1</span>
+2. ¿Ya alcanzó el 50%? → <span class="highlight">Razón 2</span>
+3. ¿Era contra-tendencia? → <span class="danger">Razón 3</span>
+Si ninguna → <span class="warn">Revisa tu análisis. El sistema funciona.</span></div></div>
+</div>
+
+<!-- ============ CONNECTING ============ -->
+<div class="page" id="page-connecting">
+<h1><span class="emoji">🔗</span> Connecting the Dots</h1>
+<p class="page-subtitle">El proceso completo integrado</p>
+<div class="card"><div class="code-block"><span class="accent">MACRO:</span>
+  ① Vela HTF → ¿Qué narrativa?
+  ② Market Profile → True MSS, liquidity pools
+  ③ SMT → ¿Confirma cruzado?
+  ④ Confluencias → ¿Son abrumadoras?
+
+<span class="accent">MICRO:</span>
+  ⑤ Modelo de Entrada (<span class="warn">LO ÚLTIMO</span>)
+     SL: debajo del TS | TP1: 50% | TP2: Extremo</div></div>
+<div class="card"><h3>Zona de Compra del True MSS</h3><div class="code-block">High que rompió el Low ────────
+    │   ★ ZONA DE COMPRA ★     │ ← ENTRADA
+    │   (entre high y low)      │
+Low del Turtle Soup ──────────
+    │ ← STOP LOSS
+
+<span class="highlight">"Si tu SL es el TS, es poco probable que te hagan TS."</span></div></div>
+</div>
+
+<!-- ============ DOCUMENTOS .MD INTEGRADOS ============ -->
+<div class="page" id="page-doc-guia">
+<h1><span class="emoji">📚</span> Guía Completa (.md)</h1>
+<p class="page-subtitle">Contenido completo del archivo GUIA_COMPLETA_CRT_TURTLE_SOUP.md</p>
+<div id="md-guia-content" class="md-content"></div>
+</div>
+
+<div class="page" id="page-doc-estrategia">
+<h1><span class="emoji">📐</span> Estrategia (.md)</h1>
+<p class="page-subtitle">Contenido completo del archivo ESTRATEGIA_CRT.md</p>
+<div id="md-estrategia-content" class="md-content"></div>
+</div>
+
+<div class="page" id="page-doc-plan">
+<h1><span class="emoji">📋</span> Plan de Trading (.md)</h1>
+<p class="page-subtitle">Contenido completo del archivo PLAN_DE_TRADING.md</p>
+<div id="md-plan-content" class="md-content"></div>
+</div>
+
+<div class="page" id="page-doc-journal">
+<h1><span class="emoji">📝</span> Journal Template (.md)</h1>
+<p class="page-subtitle">Contenido completo del archivo JOURNAL_TRADING.md</p>
+<div id="md-journal-content" class="md-content"></div>
+</div>
+
+<!-- ============ ESTRATEGIA ============ -->
+<div class="page" id="page-estrategia">
+<h1><span class="emoji">📐</span> Estrategia CRT Vela 3</h1>
+<p class="page-subtitle">Setup completo paso a paso</p>
+<div class="tabs" id="estrategia-tabs">
+<div class="tab active" data-tab="e-contexto">Contexto</div>
+<div class="tab" data-tab="e-setup">Setup</div>
+<div class="tab" data-tab="e-entrada">Entrada</div>
+<div class="tab" data-tab="e-gestion">Gestión</div>
+<div class="tab" data-tab="e-riesgo">Riesgo</div></div>
+<div class="tab-content active" id="tab-e-contexto">
+<div class="card"><h3>Timeframes</h3><table><tr><th>Rol</th><th>TF</th><th>Función</th></tr>
+<tr><td>Contexto</td><td>Semanal</td><td>Bias general</td></tr>
+<tr><td>Operación</td><td>Diario / 4H</td><td>CRT principal</td></tr>
+<tr><td>Entrada</td><td>1H / 15min</td><td>Model #1 o True MSS</td></tr></table></div>
+<div class="card"><h3>Contexto Semanal</h3><ul class="checklist">
+<li><input type="checkbox"> Abrir gráfico semanal</li><li><input type="checkbox"> Identificar bias semanal</li><li><input type="checkbox"> Marcar key levels</li><li><input type="checkbox"> Verificar SMT</li><li><input type="checkbox"> Identificar CRTs pendientes</li></ul></div></div>
+<div class="tab-content" id="tab-e-setup"><div class="card"><div class="code-block"><span class="accent">CONDICIONES REQUERIDAS (TODAS):</span>
+  <span class="highlight">CONTEXTO:</span> Bias claro + Con tendencia
+  <span class="highlight">CRT:</span> High, Low, 50% identificados. Vela 2 CERRADA. TS presente
+  <span class="highlight">KEY LEVEL:</span> Identificado con vela gruesa
+  <span class="highlight">SMT:</span> Confirma o no contradice
+  <span class="highlight">ENTRADA:</span> Model #1 o True MSS en LTF</div></div></div>
+<div class="tab-content" id="tab-e-entrada">
+<div class="card"><h3>Bullish</h3><div class="code-block">① Vela 2 CERRÓ → ② Open Vela 3 → ③ Precio <span class="highlight">baja debajo de LOW</span>
+④ TS identificado → ⑤ <span class="highlight">COMPRAR</span> → ⑥ SL: debajo TS | TP1: 50% | TP2: CRT High</div></div>
+<div class="card"><h3>Bearish</h3><div class="code-block">① Vela 2 CERRÓ → ② Open Vela 3 → ③ Precio <span class="danger">sube encima de HIGH</span>
+④ TS identificado → ⑤ <span class="highlight">VENDER</span> → ⑥ SL: encima TS | TP1: 50% | TP2: CRT Low</div></div></div>
+<div class="tab-content" id="tab-e-gestion"><div class="card"><table><tr><th>Elemento</th><th>Regla</th></tr>
+<tr><td>SL (Bullish)</td><td>Debajo del low del TS</td></tr>
+<tr><td>SL (Bearish)</td><td>Encima del high del TS</td></tr>
+<tr><td>TP1</td><td>50% del rango — PARCIAL SIEMPRE</td></tr>
+<tr><td>TP2</td><td>Extremo opuesto del rango</td></tr>
+<tr><td>Invalidación</td><td>Cierre decisivo más allá del TS</td></tr></table></div></div>
+<div class="tab-content" id="tab-e-riesgo"><div class="card"><table><tr><th>Concepto</th><th>Límite</th></tr>
+<tr><td>Riesgo por trade</td><td><strong>1%</strong></td></tr>
+<tr><td>Riesgo por día</td><td><strong>2%</strong></td></tr>
+<tr><td>Riesgo por semana</td><td><strong>4%</strong></td></tr>
+<tr><td>Máx trades/día</td><td><strong>2</strong></td></tr>
+<tr><td>Pérdidas consecutivas → pausa</td><td><strong>3</strong></td></tr></table></div></div>
+</div>
+
+<!-- ============ PLAN ============ -->
+<div class="page" id="page-plan">
+<h1><span class="emoji">📋</span> Plan de Trading</h1>
+<p class="page-subtitle">Objetivos, horarios y rutinas</p>
+<div class="card"><h3>Objetivos</h3><table><tr><th>Plazo</th><th>Objetivo</th><th>Métrica</th></tr>
+<tr><td>Mes 1-3</td><td>Dominar identificación</td><td>100+ CRTs observados</td></tr>
+<tr><td>Mes 4-6</td><td>Demo con consistencia</td><td>Win rate >55%</td></tr>
+<tr><td>Mes 7-9</td><td>Real mínimo</td><td>1% riesgo</td></tr>
+<tr><td>Mes 10-12</td><td>Escalar</td><td>Win rate >60%</td></tr></table></div>
+<div class="card"><h3>Rutina Diaria</h3><div class="code-block"><span class="accent">06:00 UTC</span> — Análisis matutino
+<span class="accent">07:00-10:30</span> — Sesión Londres (máx 1 trade)
+<span class="accent">13:00-16:30</span> — Sesión NY (máx 1 trade)
+<span class="accent">17:00</span> — Cerrar gráficos + journal</div></div>
+</div>
+
+<!-- ============ CHECKLIST ============ -->
+<div class="page" id="page-checklist">
+<h1><span class="emoji">✅</span> Checklist Pre-Trade</h1>
+<p class="page-subtitle">Marcar antes de cada entrada</p>
+<div class="progress-bar"><div class="progress-fill" id="checklist-progress" style="width:0%"></div></div>
+<p style="text-align:center;color:var(--text2);font-size:12px;margin-bottom:16px" id="checklist-count">0 / 15 completados</p>
+<div class="card"><h3>Análisis Previo</h3><ul class="checklist" id="trade-checklist">
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Qué vela estoy operando?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Bias semanal claro?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Operando CON la tendencia?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Vela 2 ya CERRÓ?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Turtle Soup presente?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Key Level identificado?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿SMT verificado?</li></ul></div>
+<div class="card"><h3>Entrada</h3><ul class="checklist" id="trade-checklist2">
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Model #1 o True MSS en LTF?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Stop Loss calculado?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿TP1 (50%) y TP2 marcados?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Riesgo ≤ 1% del capital?</li></ul></div>
+<div class="card"><h3>Estado Mental</h3><ul class="checklist" id="trade-checklist3">
+<li><input type="checkbox" onchange="updateChecklist()"> ¿No excedí riesgo diario (2%)?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿No excedí riesgo semanal (4%)?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Estado mental correcto?</li>
+<li><input type="checkbox" onchange="updateChecklist()"> ¿Journal listo?</li></ul></div>
+<div style="text-align:center;margin-top:16px"><button class="btn btn-primary" onclick="resetChecklist()">🔄 Reset</button></div>
+</div>
+
+<!-- ============ FLUJO ============ -->
+<div class="page" id="page-flujo">
+<h1><span class="emoji">🔄</span> Flujo Operativo</h1>
+<p class="page-subtitle">Los 10 pasos exactos</p>
+<div id="flujo-container"></div>
+</div>
+
+<!-- ============ JOURNAL ============ -->
+<div class="page" id="page-journal">
+<h1><span class="emoji">📝</span> Journal de Trading</h1>
+<p class="page-subtitle">Registra cada trade — datos guardados en tu navegador + exportable</p>
+<div class="export-bar">
+<button class="btn btn-success" onclick="exportTrades()">💾 Exportar JSON</button>
+<button class="btn btn-outline" onclick="document.getElementById('importFile2').click()">📥 Importar JSON</button>
+<input type="file" id="importFile2" accept=".json" style="display:none" onchange="importTrades(event)">
+<button class="btn btn-danger" onclick="clearAllTrades()">🗑️ Borrar Todo</button>
+</div>
+<div class="tabs" id="journal-tabs">
+<div class="tab active" data-tab="j-new">Nuevo Trade</div>
+<div class="tab" data-tab="j-history">Historial</div>
+<div class="tab" data-tab="j-weekly">Review Semanal</div></div>
+<div class="tab-content active" id="tab-j-new">
+<div class="card"><h3>Información del Trade</h3>
+<div class="form-row"><div class="form-group"><label>Fecha</label><input type="date" id="j-date"></div>
+<div class="form-group"><label>Activo</label><select id="j-asset"><option>EUR/USD</option><option>GBP/USD</option><option>XAU/USD</option><option>BTC/USD</option><option>Otro</option></select></div></div>
+<div class="form-row"><div class="form-group"><label>Dirección</label><select id="j-dir"><option>COMPRA</option><option>VENTA</option></select></div>
+<div class="form-group"><label>Tipo de Entrada</label><select id="j-type"><option>Model #1</option><option>True MSS</option></select></div></div>
+<div class="form-row"><div class="form-group"><label>Precio de Entrada</label><input type="text" id="j-entry" placeholder="1.0850"></div>
+<div class="form-group"><label>Stop Loss</label><input type="text" id="j-sl" placeholder="1.0820"></div></div>
+<div class="form-row"><div class="form-group"><label>TP1 (50%)</label><input type="text" id="j-tp1" placeholder="1.0885"></div>
+<div class="form-group"><label>TP2 (Extremo)</label><input type="text" id="j-tp2" placeholder="1.0920"></div></div></div>
+<div class="card"><h3>Confluencias</h3><ul class="checklist" id="j-checklist">
+<li><input type="checkbox"> Bias semanal claro</li><li><input type="checkbox"> Vela 2 cerró</li><li><input type="checkbox"> Turtle Soup presente</li>
+<li><input type="checkbox"> Key Level identificado</li><li><input type="checkbox"> SMT verificado</li><li><input type="checkbox"> Model #1 / True MSS en LTF</li>
+<li><input type="checkbox"> Con tendencia HTF</li></ul></div>
+<div class="card"><h3>Resultado</h3>
+<div class="form-row"><div class="form-group"><label>Resultado</label><select id="j-result"><option>Ganancia</option><option>Pérdida</option><option>Break Even</option></select></div>
+<div class="form-group"><label>Pips/Pts</label><input type="text" id="j-pips" placeholder="+30"></div></div>
+<div class="form-group"><label>Notas / Reflexión</label><textarea rows="3" id="j-notes" placeholder="¿Qué aprendí?"></textarea></div></div>
+<div style="margin-top:16px;display:flex;gap:12px">
+<button class="btn btn-primary" onclick="saveTrade()">💾 Guardar Trade</button>
+<button class="btn btn-outline" onclick="clearJournalForm()">🗑️ Limpiar</button></div>
+</div>
+<div class="tab-content" id="tab-j-history">
+<div class="card"><h3>Historial de Trades</h3><div id="trade-history" style="overflow-x:auto"></div></div></div>
+<div class="tab-content" id="tab-j-weekly">
+<div class="card"><h3>Review Semanal</h3>
+<div class="form-group"><label>Semana del</label><input type="date" id="j-weekstart"></div>
+<div class="form-group"><label>¿Seguí el plan?</label><textarea rows="2" placeholder="Sí, operé solo Vela 3..."></textarea></div>
+<div class="form-group"><label>Principal error</label><textarea rows="2"></textarea></div>
+<div class="form-group"><label>Meta próxima semana</label><textarea rows="2"></textarea></div></div>
+</div>
+</div>
+
+<!-- ============ ESTADÍSTICAS ============ -->
+<div class="page" id="page-estadisticas">
+<h1><span class="emoji">📊</span> Estadísticas</h1>
+<p class="page-subtitle">Tu rendimiento basado en el journal</p>
+<div class="card-grid" id="stats-grid">
+<div class="stat-card"><div class="stat-value" style="color:var(--primary)" id="stat-total">0</div><div class="stat-label">Trades Totales</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--green)" id="stat-winrate">0%</div><div class="stat-label">Win Rate</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--yellow)" id="stat-avgpips">0</div><div class="stat-label">Pips Promedio</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--purple)" id="stat-totalpips">0</div><div class="stat-label">Pips Totales</div></div></div>
+<div class="card"><h3>Distribución</h3><div id="stats-detail"></div></div>
+</div>
+
+<!-- ============ PLAN DE ESTUDIO ============ -->
+<div class="page" id="page-plan-estudio">
+<h1><span class="emoji">📚</span> Plan de Estudio (12 Semanas)</h1>
+<p class="page-subtitle">Programa completo para dominar CRT + Turtle Soup</p>
+<div id="study-plan"></div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script src="md_data.js"></script>
+<script>
+// ====== NAVIGATION ======
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const page=document.getElementById('page-'+id);if(page){page.classList.add('active');window.scrollTo(0,0)}const nav=document.querySelector(`.nav-item[data-page="${id}"]`);if(nav)nav.classList.add('active')}
+document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>showPage(item.dataset.page))});
+
+// ====== TABS ======
+document.querySelectorAll('.tabs').forEach(tabGroup=>{tabGroup.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{tabGroup.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');const target=tab.dataset.tab;tabGroup.parentElement.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));document.getElementById('tab-'+target).classList.add('active')})})});
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('hidden');document.getElementById('main').classList.toggle('full')}
+
+// ====== GLOSSARY ======
+const glossary=[
+{t:"CRT",d:"Candle Range Theory — cada vela es un rango"},{t:"Turtle Soup (TS)",d:"Falso rompimiento que revierte. El combustible del precio"},
+{t:"TBS",d:"Turtle Body Soup — TS con cierre de cuerpo (más confiable)"},{t:"TWS",d:"Turtle Wick Soup — TS con solo mecha"},
+{t:"Model #1",d:"La vela específica (no zona) que liquida un high/low"},{t:"KOD",d:"Kiss of Death — último TS antes del target"},
+{t:"OTE",d:"Optimal Trade Entry — zona de acumulación lenta"},{t:"MSS",d:"Market Structure Shift — cambio de estructura"},
+{t:"True MSS",d:"Low→High→LL→Break High (verdadero cambio)"},{t:"Fake MSS",d:"Falso cambio de estructura que atrapa traders"},
+{t:"SMT",d:"Smart Money Technique — divergencia entre activos correlacionados"},{t:"Candle SMT",d:"Comparar la misma vela en ambos activos"},
+{t:"Key Level",d:"Punto de precio donde esperas un rebote"},{t:"Draw Liquidity",d:"Target principal hacia donde se dirige el precio"},
+{t:"CRT High",d:"Máximo del rango CRT"},{t:"CRT Low",d:"Mínimo del rango CRT"},
+{t:"FVG",d:"Fair Value Gap — desequilibrio de precio"},{t:"Breaker",d:"Estructura que confirma el True MSS"},
+{t:"Fractalidad",d:"Todas las velas son iguales, diferente velocidad"},{t:"50% Rule",d:"Siempre tomar parcial en el 50% del rango CRT"},
+{t:"Pop & Dump",d:"Pop above old high → sucker in → dump lower"},{t:"Fake Bottom",d:"Fondo falso antes de alcanzar key level"},
+{t:"Tape Reading",d:"Observar velas imprimirse en tiempo real"},{t:"AMD",d:"Acumulación → Manipulación → Distribución"},
+{t:"Entry Sequence",d:"TS → OB → Breaker → OTE (en orden temporal)"}
+];
+function renderGlossary(filter=''){const el=document.getElementById('glossaryList');const f=filter.toLowerCase();el.innerHTML=glossary.filter(g=>!f||g.t.toLowerCase().includes(f)||g.d.toLowerCase().includes(f)).map(g=>`<div class="collapsible"><div class="collapsible-header" onclick="this.parentElement.classList.toggle('open')"><span class="collapsible-arrow">▶</span>${g.t}</div><div class="collapsible-body"><p style="font-size:13px;color:var(--text2)">${g.d}</p></div></div>`).join('')}
+renderGlossary();function filterGlossary(v){renderGlossary(v)}
+
+// ====== RULES ======
+const rules=["SOLO operar velas de 4H, Diario o Semanal","La PRIMERA pregunta: ¿Qué vela estoy operando?","SIEMPRE tomar parcial en el 50%","NUNCA operar la Vela 2 antes de que cierre","El modelo de entrada es LO ÚLTIMO que decides","NUNCA operar CRTs contra la tendencia del HTF","SIEMPRE esperar las 2 confirmaciones del SMT","SIEMPRE usar Key Levels","Draw Liquidity es PARAMOUNT","NUNCA fuerces un Turtle Soup","SIEMPRE journal después de cada trade","EL SISTEMA NO FALLA — tú fallas. Asume responsabilidad"];
+document.getElementById('rulesContainer').innerHTML=rules.map((r,i)=>`<div class="rule-box"><div class="rule-number">${i+1}</div><div class="rule-text">${r}</div></div>`).join('');
+
+// ====== CHECKLIST ======
+function updateChecklist(){const all=document.querySelectorAll('#trade-checklist input,#trade-checklist2 input,#trade-checklist3 input');const checked=[...all].filter(c=>c.checked).length;const pct=Math.round(checked/all.length*100);document.getElementById('checklist-progress').style.width=pct+'%';document.getElementById('checklist-count').textContent=`${checked} / ${all.length} completados`}
+function resetChecklist(){document.querySelectorAll('#trade-checklist input,#trade-checklist2 input,#trade-checklist3 input').forEach(c=>c.checked=false);updateChecklist()}
+
+// ====== FLUJO ======
+const flujo=[{n:1,t:"DEFINIR LA VELA",d:"¿Qué vela estoy operando?"},{n:2,t:"FORMA HTF",d:"¿Qué narrativa?"},{n:3,t:"MARKET PROFILE",d:"True MSS, liquidity pools"},{n:4,t:"KEY LEVEL",d:"Marcar el key level correcto"},{n:5,t:"SMT",d:"¿Confirma o contradice?"},{n:6,t:"APILAR CONFLUENCIAS",d:"¿Son abrumadoras de un lado?"},{n:7,t:"IDENTIFICAR CRT",d:"Vela 1, 2, 3. High, Low, 50%"},{n:8,t:"ESPERAR CIERRE VELA 2",d:"NUNCA operar antes del cierre"},{n:9,t:"MODELO DE ENTRADA",d:"Model #1 o True MSS"},{n:10,t:"GESTIONAR TRADE",d:"SL, TP1, TP2, invalidación"}];
+document.getElementById('flujo-container').innerHTML=flujo.map(f=>`<div class="collapsible"><div class="collapsible-header" onclick="this.parentElement.classList.toggle('open')"><span class="collapsible-arrow">▶</span><span class="badge-purple" style="margin-right:8px">Paso ${f.n}</span> ${f.t}</div><div class="collapsible-body"><p style="font-size:13px;color:var(--text2)">${f.d}</p></div></div>`).join('');
+
+// ====== STUDY PLAN ======
+const plan=[{w:"1-2",t:"Fundamentos",items:["Ver 'What is Turtle Soup?' ×3","Ver 'What is CRT?' ×3","Notas en cuaderno físico","Buscar 10 TS en gráficos","Marcar Open/Close de velas"]},{w:"3-4",t:"Modelo de Entrada",items:["Ver Ep.1 (Model #1) ×3","Ver Ep.2 (KOD) ×3","Encontrar 10 Model #1","Encontrar 10 KODs","Practicar en DEMO"]},{w:"5-6",t:"Viaje y Anatomía",items:["Ver Ep.3 (Journey) ×3","Ver Ep.4 (Anatomy) ×3","Ver Tape Reading ×2","Trazar Viaje en 5 CRTs","Identificar vela en cada situación"]},{w:"7-8",t:"Key Levels y SMT",items:["Ver Ep.5 (Key Levels) ×3","Ver Ep.6 (SMT) ×3","Marcar key levels + verificar falsos bottoms","Comparar BTC/ETH o EUR/DXY ×1 semana","Empezar DEMO — solo Vela 3"]},{w:"9-10",t:"Ejecución y Diagnóstico",items:["Ver Ep.7 (Candle 3) ×3","Ver Ep.8 (When Fails) ×3","Ver Ep.9 (Connecting) ×3","Operar DEMO con flujo completo","Journal cada trade"]},{w:"11-12",t:"Integración",items:["Re-ver TODOS los episodios","Operar DEMO con consistencia","Diagnosticar cada pérdida","Evaluar confianza en Vela 3","Considerar real (mínimo riesgo)"]}];
+document.getElementById('study-plan').innerHTML=plan.map(p=>`<div class="collapsible"><div class="collapsible-header" onclick="this.parentElement.classList.toggle('open')"><span class="collapsible-arrow">▶</span><span class="badge-green" style="margin-right:8px">Sem ${p.w}</span> ${p.t}</div><div class="collapsible-body"><ul class="checklist">${p.items.map(i=>`<li><input type="checkbox"> ${i}</li>`).join('')}</ul></div></div>`).join('');
+
+// ====== TOAST ======
+function showToast(msg,type='success'){const t=document.createElement('div');t.className='toast toast-'+type;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+
+// ====== EXPORT / IMPORT ======
+function exportTrades(){const trades=JSON.parse(localStorage.getItem('crt_trades')||'[]');if(!trades.length){showToast('No hay trades para exportar','error');return}
+const data=JSON.stringify({version:2,exportDate:new Date().toISOString(),trades:trades},null,2);
+const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);
+const a=document.createElement('a');a.href=url;a.download=`CRT_trades_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);showToast(`✅ ${trades.length} trades exportados`)}
+
+function importTrades(event){const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();reader.onload=function(e){try{
+const data=JSON.parse(e.target.result);
+if(!data.trades||!Array.isArray(data.trades)){showToast('❌ Archivo inválido','error');return}
+const existing=JSON.parse(localStorage.getItem('crt_trades')||'[]');
+const existingIds=new Set(existing.map(t=>t.timestamp));
+let newCount=0;let dupCount=0;
+data.trades.forEach(t=>{if(t.timestamp&&!existingIds.has(t.timestamp)){existing.push(t);newCount++}else if(t.timestamp){dupCount++}else{existing.push(t);newCount++}});
+localStorage.setItem('crt_trades',JSON.stringify(existing));renderTradeHistory();updateStats();
+showToast(`✅ ${newCount} nuevos importados, ${dupCount} duplicados omitidos`)}
+catch(err){showToast('❌ Error al leer archivo: '+err.message,'error')}};
+reader.readAsText(file);event.target.value=''}
+
+// ====== JOURNAL ======
+function saveTrade(){const trade={date:document.getElementById('j-date').value,asset:document.getElementById('j-asset').value,dir:document.getElementById('j-dir').value,type:document.getElementById('j-type').value,entry:document.getElementById('j-entry').value,sl:document.getElementById('j-sl').value,tp1:document.getElementById('j-tp1').value,tp2:document.getElementById('j-tp2').value,result:document.getElementById('j-result').value,pips:document.getElementById('j-pips').value,notes:document.getElementById('j-notes').value,timestamp:Date.now()};
+let trades=JSON.parse(localStorage.getItem('crt_trades')||'[]');trades.push(trade);localStorage.setItem('crt_trades',JSON.stringify(trades));renderTradeHistory();updateStats();showToast('✅ Trade guardado')}
+function renderTradeHistory(){const trades=JSON.parse(localStorage.getItem('crt_trades')||'[]');const el=document.getElementById('trade-history');if(!trades.length){el.innerHTML='<p style="color:var(--text2);font-size:13px">No hay trades registrados. ¡Usa el botón Exportar para hacer backup!</p>';return}
+el.innerHTML=`<table><tr><th>Fecha</th><th>Activo</th><th>Dir</th><th>Entry</th><th>SL</th><th>TP1</th><th>Resultado</th><th>Pips</th></tr>${trades.slice().reverse().map(t=>`<tr><td>${t.date||'-'}</td><td>${t.asset}</td><td>${t.dir}</td><td>${t.entry||'-'}</td><td>${t.sl||'-'}</td><td>${t.tp1||'-'}</td><td><span class="badge-${t.result==='Ganancia'?'green':'red'}">${t.result}</span></td><td>${t.pips||'-'}</td></tr>`).join('')}</table>`}
+function clearJournalForm(){['j-date','j-entry','j-sl','j-tp1','j-tp2','j-pips','j-notes'].forEach(id=>document.getElementById(id).value='');document.querySelectorAll('#j-checklist input').forEach(c=>c.checked=false)}
+function clearAllTrades(){if(confirm('⚠️ ¿Borrar TODO el historial de trades?\n\nTe recomendamos exportar primero como backup.')){localStorage.removeItem('crt_trades');renderTradeHistory();updateStats();showToast('🗑️ Historial borrado')}}
+function updateStats(){const trades=JSON.parse(localStorage.getItem('crt_trades')||'[]');document.getElementById('stat-total').textContent=trades.length;const wins=trades.filter(t=>t.result==='Ganancia').length;const wr=trades.length?Math.round(wins/trades.length*100):0;document.getElementById('stat-winrate').textContent=wr+'%';const pips=trades.map(t=>parseFloat(t.pips)||0);const avg=trades.length?Math.round(pips.reduce((a,b)=>a+b,0)/trades.length):0;const total=trades.length?pips.reduce((a,b)=>a+b,0):0;document.getElementById('stat-avgpips').textContent=avg;document.getElementById('stat-totalpips').textContent=(total>=0?'+':'')+total;
+const el=document.getElementById('stats-detail');if(!trades.length){el.innerHTML='<p style="color:var(--text2);font-size:13px">Registra trades para ver estadísticas.</p>';return}
+const byAsset={};trades.forEach(t=>{if(!byAsset[t.asset])byAsset[t.asset]={w:0,l:0};t.result==='Ganancia'?byAsset[t.asset].w++:byAsset[t.asset].l++});
+const byType={};trades.forEach(t=>{if(!byType[t.type])byType[t.type]={w:0,l:0};t.result==='Ganancia'?byType[t.type].w++:byType[t.type].l++});
+el.innerHTML=`<h4 style="margin-bottom:8px">Por Activo</h4><table><tr><th>Activo</th><th>Trades</th><th>Wins</th><th>Win Rate</th></tr>${Object.entries(byAsset).map(([a,d])=>`<tr><td>${a}</td><td>${d.w+d.l}</td><td>${d.w}</td><td>${Math.round(d.w/(d.w+d.l)*100)}%</td></tr>`).join('')}</table>
+<h4 style="margin:16px 0 8px">Por Tipo de Entrada</h4><table><tr><th>Tipo</th><th>Trades</th><th>Wins</th><th>Win Rate</th></tr>${Object.entries(byType).map(([a,d])=>`<tr><td>${a}</td><td>${d.w+d.l}</td><td>${d.w}</td><td>${Math.round(d.w/(d.w+d.l)*100)}%</td></tr>`).join('')}</table>`}
+renderTradeHistory();updateStats();
+
+// ====== SEARCH ======
+const searchPages=[{t:"CRT",d:"Candle Range Theory",p:"crt-intro"},{t:"Turtle Soup",d:"Falso rompimiento",p:"turtle-soup"},{t:"Model #1",d:"Vela decisiva",p:"model1"},{t:"KOD",d:"Kiss of Death",p:"kod"},{t:"Viaje",d:"Secuencia CRT",p:"journey"},{t:"Key Levels",d:"Dónde esperar",p:"keylevels"},{t:"SMT",d:"Smart Money Technique",p:"smt"},{t:"Vela 3",d:"La que operas",p:"candle3"},{t:"Anatomía",d:"Traders de velas",p:"anatomy"},{t:"Falla CRT",d:"3 razones",p:"fails"},{t:"Connecting",d:"Flujo integrado",p:"connecting"},{t:"Estrategia",d:"Setup paso a paso",p:"estrategia"},{t:"Plan",d:"Objetivos y rutinas",p:"plan"},{t:"Checklist",d:"Pre-trade",p:"checklist"},{t:"Journal",d:"Registrar trades",p:"journal"},{t:"50%",d:"Parcial siempre",p:"candle3"},{t:"True MSS",d:"Cambio de estructura",p:"journey"},{t:"TBS",d:"Body Soup",p:"turtle-soup"},{t:"Exportar",d:"Backup trades JSON",p:"journal"},{t:"Guía Completa",d:"Todo el contenido .md",p:"doc-guia"},{t:"Estrategia .md",d:"Documento completo",p:"doc-estrategia"},{t:"Plan .md",d:"Documento completo",p:"doc-plan"},{t:"Journal .md",d:"Documento completo",p:"doc-journal"}];
+function handleSearch(q){const el=document.getElementById('searchResults');if(!q||q.length<2){el.classList.remove('visible');return}
+const r=searchPages.filter(s=>s.t.toLowerCase().includes(q.toLowerCase())||s.d.toLowerCase().includes(q.toLowerCase()));if(!r.length){el.classList.remove('visible');return}
+el.classList.add('visible');el.innerHTML=r.map(s=>`<div class="search-result-item" onclick="showPage('${s.p}');document.getElementById('searchResults').classList.remove('visible');document.getElementById('searchInput').value=''"><div class="sr-title">${s.t}</div><div class="sr-desc">${s.d}</div></div>`).join('')}
+document.addEventListener('click',e=>{if(!e.target.closest('.search-box')&&!e.target.closest('.search-results'))document.getElementById('searchResults').classList.remove('visible')});
+
+// ====== MARKDOWN PARSER ======
+function parseMD(md){let h=md;
+h=h.replace(/^#### (.+)$/gm,'<h4>$1</h4>');
+h=h.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+h=h.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+h=h.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+h=h.replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>');
+h=h.replace(/^---$/gm,'<hr>');
+h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+h=h.replace(/`([^`]+)`/g,'<code style="background:var(--surface2);padding:2px 6px;border-radius:3px;font-size:12px">$1</code>');
+h=h.replace(/^- \[x\] (.+)$/gm,'<li style="text-decoration:line-through;color:var(--text2)">☑ $1</li>');
+h=h.replace(/^- \[ \] (.+)$/gm,'<li>☐ $1</li>');
+h=h.replace(/^- (.+)$/gm,'<li>$1</li>');
+h=h.replace(/^(\d+)\. (.+)$/gm,'<li>$2</li>');
+h=h.replace(/^(\s+)- (.+)$/gm,'<li style="margin-left:20px">$2</li>');
+h=h.replace(/\|(.+)\|/g,function(m){const cells=m.split('|').filter(c=>c.trim());if(cells.every(c=>/^[-:\s]+$/.test(c)))return'';return'<tr>'+cells.map(c=>`<td>${c.trim()}</td>`).join('')+'</tr>'});
+h=h.replace(/(<tr>.*<\/tr>\s*)+/g,function(m){return'<table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px"><thead></thead><tbody>'+m+'</tbody></table>'});
+h=h.replace(/```([\s\S]*?)```/g,function(m,code){return'<pre style="background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0;font-family:monospace;font-size:13px;white-space:pre;overflow-x:auto">'+code+'</pre>'});
+const lines=h.split('\n');let inList=false;let result=[];
+for(let i=0;i<lines.length;i++){const line=lines[i];
+if(line.startsWith('<li')&&!inList){result.push('<ul style="margin:8px 0 8px 20px;font-size:14px">');inList=true}
+else if(!line.startsWith('<li')&&inList){result.push('</ul>');inList=false}
+if(!line.startsWith('<li'))result.push(line)}
+if(inList)result.push('</ul>');
+return result.join('\n')}
+
+
+// ====== LOAD MD FROM EXTERNAL md_data.js ======
+function initMDContent(){
+  try{
+    if(typeof MD_GUIA!=='undefined') document.getElementById('md-guia-content').innerHTML=parseMD(MD_GUIA);
+    if(typeof MD_ESTRATEGIA!=='undefined') document.getElementById('md-estrategia-content').innerHTML=parseMD(MD_ESTRATEGIA);
+    if(typeof MD_PLAN!=='undefined') document.getElementById('md-plan-content').innerHTML=parseMD(MD_PLAN);
+    if(typeof MD_JOURNAL!=='undefined') document.getElementById('md-journal-content').innerHTML=parseMD(MD_JOURNAL);
+  }catch(e){console.log('md_data.js not loaded:',e)}
+}
+initMDContent();
+
+</script>
+</body>
+</html>
